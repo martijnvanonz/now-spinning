@@ -81,16 +81,19 @@ namespace Loupedeck.NowSpinningPlugin
                         "-e", "if application \"Spotify\" is running then",
                         "-e", "tell application \"Spotify\"",
                         "-e", "try",
-                        "-e", "return (player state as text) & \"|\" & (id of current track) & \"|\" & (artwork url of current track)",
+                        "-e", "return (player state as text) & \"|\" & (id of current track) & \"|\" & (artwork url of current track) & \"|\" & (artist of current track)",
                         "-e", "end try",
                         "-e", "end tell",
                         "-e", "end if",
                         "-e", "return \"\"")?.Trim() ?? "";
 
                     var parts = answer.Split('|');
-                    var playing = parts.Length == 3 && parts[0] == "playing";
-                    var trackId = parts.Length == 3 ? parts[1] : null;
-                    var url = parts.Length == 3 && parts[2].StartsWith("http") ? parts[2] : null;
+                    var playing = parts.Length >= 4 && parts[0] == "playing";
+                    var trackId = parts.Length >= 4 ? parts[1] : null;
+                    var url = parts.Length >= 4 && parts[2].StartsWith("http") ? parts[2] : null;
+
+                    // While the Spotify DJ talks, Spotify reports a voice clip: no real track and no album art.
+                    var dj = parts.Length >= 4 && url == null && (parts[1].StartsWith("spotify:media:") || parts[3].StartsWith("DJ"));
 
                     if (playing != Playing)
                     {
@@ -108,7 +111,7 @@ namespace Loupedeck.NowSpinningPlugin
                         {
                             History.RemoveAt(History.Count - 1);
                         }
-                        else if (trackId != null)
+                        else if (trackId != null && !dj)
                         {
                             History.Add(trackId);
                             if (History.Count > 100)
@@ -122,6 +125,11 @@ namespace Loupedeck.NowSpinningPlugin
                         {
                             _artUrl = url;
                             art = url == null ? null : await LoadArt(url).ConfigureAwait(false);
+                        }
+
+                        if (dj)
+                        {
+                            art = DiscRenderer.DjDisc;
                         }
 
                         PreviousArtDataUri = ArtDataUri;

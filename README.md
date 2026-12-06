@@ -7,6 +7,7 @@ A plugin for the Logitech MX Creative Console keypad (Logi Options+) that turns 
 - The album art of the current track fills the key as a round disc.
 - The disc turns while music plays. On pause it slows down and stops; on play it speeds up again from the same angle.
 - When the track changes, the old disc rolls out of the key and the new one rolls in. "Next" and "back" roll in opposite directions.
+- While the Spotify DJ talks, the key shows a blue DJ disc in place of album art.
 - A push on the key is play or pause.
 
 ## Requirements

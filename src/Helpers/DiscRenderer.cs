@@ -9,6 +9,9 @@ namespace Loupedeck.NowSpinningPlugin
     {
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        // Use this value as the art to draw the disc for the DJ voice.
+        public const String DjDisc = "dj";
+
         private const Double Radius = 55;
         private const Double KeySize = 116;
 
@@ -51,6 +54,23 @@ namespace Loupedeck.NowSpinningPlugin
         private static void AppendDisc(StringBuilder svg, String art, Double shiftX, Double angle, Double speed)
         {
             svg.Append(String.Format(Inv, "<g transform='translate({0:0.##} 0)'>", shiftX));
+            if (art == DjDisc)
+            {
+                // The DJ voice: a blue disc with a green ring that pulses one time each second,
+                // and a small green ring that moves around inside it.
+                var pulse = (Math.Sin(angle * Math.PI / 180 * 3) + 1) / 2;
+                var ring = 27 + (5 * pulse);
+                svg.Append("<circle cx='58' cy='58' r='55' fill='#2456c4'/>");
+                svg.Append("<circle cx='58' cy='40' r='40' fill='#4f83f0' fill-opacity='0.35'/>");
+                svg.Append(String.Format(Inv, "<circle cx='58' cy='58' r='{0:0.##}' fill='none' stroke='#63e38f' stroke-opacity='{1:0.##}' stroke-width='10'/>", ring + 13, 0.12 + (0.2 * pulse)));
+                svg.Append(String.Format(Inv, "<circle cx='58' cy='58' r='{0:0.##}' fill='none' stroke='#63e38f' stroke-width='6.5'/>", ring));
+                svg.Append(String.Format(Inv, "<circle cx='58' cy='{0:0.##}' r='11' fill='none' stroke='#63e38f' stroke-width='6.5' transform='rotate({1:0.##} 58 58)'/>", 58 - ring + 11, angle));
+                svg.Append(String.Format(Inv, "<circle cx='58' cy='58' r='55' fill='#08080a' fill-opacity='{0:0.###}'/>", 0.45 * (1 - speed)));
+                svg.Append("<circle cx='58' cy='58' r='54.5' fill='none' stroke='#2a2c35' stroke-width='1'/>");
+                svg.Append("</g>");
+                return;
+            }
+
             if (art != null)
             {
                 svg.Append("<g clip-path='url(#disc)'>");
