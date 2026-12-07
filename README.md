@@ -52,6 +52,8 @@ With Spotify closed, the key shows an empty dark disc and a push does nothing. T
 - Once per second the plugin asks Spotify (through AppleScript) for the player state, the track id, and the address of the album art.
 - The art is downloaded, made small, and kept in `~/Library/Caches/NowSpinning`.
 - Each key picture is an SVG that the plugin builds and the service renders. While the disc moves, the plugin sends about 20 pictures per second.
+- At full speed, the plugin keeps the 60 pictures of one turn and sends them again, so it draws each picture only one time for each track.
+- The service asks for a key picture only when the key is on the page that the keypad shows. The plugin uses this: when the key is not visible, the disc is not animated.
 - A plugin-level icon template (`package/metadata/DefaultIconTemplate.ict`) gives the picture the full key, with no text label.
 
 ## Known limits

@@ -13,6 +13,9 @@ namespace Loupedeck.NowSpinningPlugin
         private const Int32 PollMs = 1000;
         private const Int32 FrameMs = 50;
         private const Double DegreesPerSecond = 120;
+
+        // The step of the disc for each frame at full speed: 120 degrees each second / 20 frames each second.
+        public const Double StepDegrees = 6;
         private const Double EaseSeconds = 0.35; // The disc gets to its new speed in about one second.
         private const Double TransitionSeconds = 0.7; // The time in which the old disc rolls out and the new disc rolls in.
 
@@ -167,7 +170,13 @@ namespace Loupedeck.NowSpinningPlugin
                 }
 
                 var moving = Speed > 0;
-                if (moving)
+                if (Speed >= 1)
+                {
+                    // At full speed the disc goes one fixed step each frame. The pictures of one turn are
+                    // then always the same, so the key can keep them and use them again.
+                    Angle = ((Math.Round(Angle / StepDegrees) * StepDegrees) + StepDegrees) % 360;
+                }
+                else if (moving)
                 {
                     Angle = (Angle + (Speed * DegreesPerSecond * dt)) % 360;
                 }
